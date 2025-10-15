@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Install Test</title>
+
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        body { 
+            font-family: sans-serif; 
+            text-align: center; 
+            padding: 2rem; 
+        }
+
+        #installBtn { 
+            display: none; 
+            padding: 1rem 2rem; 
+            font-size: 1.2rem; 
+            cursor: pointer; 
+            margin-top: 1rem; 
+        }
+    </style>
+</head>
+<body>
+    <h1>PWA Install Test</h1>
+    <button id="installBtn">Install App</button>
+    <p id="iosHint" style="display:none; margin-top:1rem;"></p>
+
+    <script>
+        // Service worker registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(() => console.log('Service worker registered'))
+                .catch(err => console.error('SW registration failed:', err));
+        }
+
+        // PWA install prompt handling
+        let deferredPrompt;
+        const btn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            btn.style.display = 'inline-block';
+        });
+
+        btn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log('User response to install prompt:', outcome);
+                deferredPrompt = null;
+                btn.style.display = 'none';
+            }
+        });
+
+        // iOS fallback
+        if (/iPhone|iPad|iPod/.test(window.navigator.userAgent)) {
+            btn.style.display = 'inline-block';
+            btn.textContent = 'Add to Home Screen';
+            const hint = document.getElementById('iosHint');
+            hint.style.display = 'block';
+            hint.textContent = 'Tap the Share icon (▢↑) and choose "Add to Home Screen" to install this app.';
+        }
+    </script>
+</body>
+</html>
